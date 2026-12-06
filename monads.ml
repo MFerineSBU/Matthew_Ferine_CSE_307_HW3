@@ -78,7 +78,7 @@ let ( let** ) = bind_res
 
 (* Error "negative input" for x < 0 *)
 let safe_sqrt (x : float) : (float, string) result = 
-  if x < 0.0 then Error "negative input" else Ok(x ** 0.5) (*If less than 0, error, otherwise compute and wrap in success*)
+  if x < 0.0 then Error "negative input" else Ok(sqrt x) (*If less than 0, error, otherwise compute and wrap in success*)
 (* Error "non-positive input" for x <= 0 *)
 let safe_log (x : float) : (float, string) result =
   if x <= 0.0 then Error "non-positive input" else Ok(log x) (*If less than or equal to 0, error, otherwise compute and wrap in success*)
