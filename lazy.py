@@ -1,7 +1,7 @@
 """CSE 307 -- Assignment III, Part 3: Lazy Objects in Python
 
-Name:
-SBU ID:
+Name: Matthew Ferine
+SBU ID: 116961912
 
 Replace every stub with a working implementation. You may add helper
 methods and attributes, but do NOT rename, remove, or change the signature
@@ -19,24 +19,38 @@ class LazyValue:
 
     def __init__(self, thunk: Callable[[], Any]) -> None:
         """Store the zero-argument callable `thunk`; do NOT call it yet."""
-        raise NotImplementedError
+        self.thunk = thunk #initialize thunk, value, and if it is forced or not
+        self.value = None
+        self.forced = False
 
     def force(self) -> Any:
         """Call the thunk on the first invocation and cache the result;
         return the cached value on every later call. The thunk must never
         execute more than once."""
-        raise NotImplementedError
+        if not self.forced: #If it is not evaluated yet
+            self.value = self.thunk() #store the resulting value
+            self.forced = True #change it having been evaluated
+            self.thunk = None #Will not be executed again
+        return self.value
 
-    def is_evaluated(self) -> bool:
+    def is_evaluated(self) -> bool: 
         """True if this value has already been forced, False otherwise."""
-        raise NotImplementedError
+        if self.forced: #If evaluated/force was called return true
+            return True
+        else: 
+            return False  #otherwise return false 
 
     def map(self, f: Callable[[Any], Any]) -> "LazyValue":
         """Return a new LazyValue that, when forced, applies f to the result
         of forcing self. The new thunk must be a closure capturing self and f."""
-        raise NotImplementedError
-
+        return LazyValue(lambda: f(self.force())) #Return LazyValue, if forced, apply f to the result of said forcing
 
 if __name__ == "__main__":
-    # TODO (optional): your own tests here
-    pass
+    lv = LazyValue(lambda: print("works") or 5)
+    print(lv.is_evaluated())  # False
+    print(lv.force())         # Prints works then 5
+    print(lv.force())         # 5 
+    print(lv.is_evaluated())  # True
+
+    doubled = LazyValue(lambda: 4).map(lambda x: x * 2)
+    print(doubled.force())    # 8
